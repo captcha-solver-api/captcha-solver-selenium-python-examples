@@ -101,6 +101,10 @@ def main() -> None:
         field_name = driver.execute_script(APPLY_TOKEN_SCRIPT, solution["token"])
 
         # STEP-06: Confirm that the token is included in the form data.
+        # The demo cancels form submission and has no server-side token verification.
+        # Its simulated success UI does not prove that the supplied token is valid.
+        # This checks form delivery only. A real integration must validate the token via
+        # siteverify using the website owner's Friendly Captcha API key and check the result.
         delivered = driver.execute_script(
             """
             const form = document.querySelector('#frcMount')?.closest('form');
