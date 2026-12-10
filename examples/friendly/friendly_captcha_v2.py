@@ -12,7 +12,7 @@ as proof of token validity. The v2 response field is ``frc-captcha-response``.
 How it works:
     STEP-01 - Read the target URL and start the browser/client.
     STEP-02 - Block the widget SDK before opening the demo.
-    STEP-03 - Extract the site key and module URL from the demo's configuration.
+    STEP-03 - Extract the site key from the demo's v2 configuration.
     STEP-04 - Solve one proxyless Friendly Captcha v2 task through the SDK.
     STEP-05 - Put the returned token into the demo form's v2 response field.
     STEP-06 - Confirm that the token is included in the form data.
@@ -44,11 +44,8 @@ if (!mount || !config) return null;
 if (!mount.closest('form')) throw new Error('The Friendly Captcha demo form is missing');
 if (window.frcWidget) throw new Error('The Friendly Captcha widget SDK was not blocked');
 const sitekey = config.textContent.match(/\bsitekey\s*:\s*["']([^"']+)["']/)?.[1];
-const moduleURL = config.textContent.match(
-  /\bfrom\s*["']([^"']*\/@friendlycaptcha\/sdk[^"']*)["']/
-)?.[1];
-if (!sitekey || !moduleURL) throw new Error('The demo v2 configuration could not be extracted');
-return {websiteURL: location.href, websiteKey: sitekey, moduleScript: new URL(moduleURL, document.baseURI).href};
+if (!sitekey) throw new Error('The demo v2 configuration could not be extracted');
+return {websiteURL: location.href, websiteKey: sitekey};
 """
 
 APPLY_TOKEN_SCRIPT = r"""
@@ -84,7 +81,7 @@ def main() -> None:
         driver.execute_cdp_cmd("Network.setBlockedURLs", {"urls": BLOCKED_SDK_URLS})
         driver.get(target_url)
 
-        # STEP-03: Extract the site key and module URL from the demo's configuration.
+        # STEP-03: Extract the site key from the demo's v2 configuration.
         params = WebDriverWait(driver, 30).until(
             lambda browser: browser.execute_script(EXTRACT_PARAMS_SCRIPT)
         )
@@ -96,7 +93,6 @@ def main() -> None:
                 websiteURL=params["websiteURL"],
                 websiteKey=params["websiteKey"],
                 version="v2",
-                moduleScript=params["moduleScript"],
             )
         )
 

@@ -213,9 +213,9 @@ CAPTCHA type and the target page.
 | Image to text, digits, and math | `text` | Prints the recognized text, digits, or calculated result | Not applicable; the user must submit it to the source page and verify it |
 | Coordinates | `coordinates` | Prints image-space click points | Not applicable; the user must scale and click them on the source challenge |
 
-The Friendly Captcha example supports **v2 without a customer proxy**. It reads the site key and
-SDK module URL from the official demo's inline `createWidget` configuration; neither the site key
-nor the token is configured in `.env`. The SDK script is blocked before navigation so the widget
+The Friendly Captcha example supports **v2 without a customer proxy**. It reads the site key
+from the official demo's inline `createWidget` configuration; neither the site key nor the token
+is configured in `.env`. The SDK script is blocked before navigation so the widget
 cannot overwrite the supplied token. The example creates the usual hidden v2 input when blocking
 prevents the SDK from creating it, then verifies that the form would include that token.
 

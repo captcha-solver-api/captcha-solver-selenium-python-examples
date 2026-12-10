@@ -134,7 +134,6 @@ def test_friendly_v2_main_blocks_sdk_and_delivers_one_proxyless_solution(
             "websiteURL": target_url,
             "websiteKey": "LOCAL_SITEKEY",
             "version": "v2",
-            "moduleScript": target_url + "@friendlycaptcha/sdk@0.1/+esm",
         }
     ]
     assert sdk_hits == []
