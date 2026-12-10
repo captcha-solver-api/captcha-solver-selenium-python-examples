@@ -89,6 +89,12 @@ python examples/cloudflare/cloudflare_turnstile.py
 python examples/cloudflare/cloudflare_challenge_page.py
 ```
 
+Friendly Captcha v2 (proxyless):
+
+```bash
+python examples/friendly/friendly_captcha_v2.py
+```
+
 Tencent:
 
 ```bash
@@ -140,6 +146,7 @@ tasks that do not browse a target page.
 | Cloudflare Challenge | `TurnstileTaskProxyless` | Proxyless | [`cloudflare_challenge_page.py`](examples/cloudflare/cloudflare_challenge_page.py) |
 | GeeTest v3 | `GeeTestTaskProxyless` | Proxyless | [`geetest_v3.py`](examples/geetest/geetest_v3.py) |
 | GeeTest v4 | `GeeTestTaskProxyless` | Proxyless | [`geetest_v4.py`](examples/geetest/geetest_v4.py) |
+| Friendly Captcha v2 | `FriendlyCaptchaTaskProxyless` | Proxyless | [`friendly_captcha_v2.py`](examples/friendly/friendly_captcha_v2.py) |
 | Tencent CAPTCHA | `TencentTaskProxyless` | Proxyless | [`tencent.py`](examples/tencent/tencent.py) |
 | Yandex SmartCaptcha | `YandexSmartCaptchaTaskProxyless` | Proxyless | [`yandex_smartcaptcha.py`](examples/yandex/yandex_smartcaptcha.py) |
 | Yandex SmartCaptcha image | `YandexSmartCaptchaImageTask` | Not applicable | [`yandex_smartcaptcha_image.py`](examples/yandex/yandex_smartcaptcha_image.py) |
@@ -152,7 +159,8 @@ tasks that do not browse a target page.
 ## Target pages
 
 The `.env.example` file contains official public demo URLs for reCAPTCHA v2 and Yandex
-SmartCaptcha. URLs under `example.com/page_with_...` are intentionally non-working placeholders.
+SmartCaptcha, plus the official Friendly Captcha demo for the v2 example. URLs under
+`example.com/page_with_...` are intentionally non-working placeholders.
 Replace them with pages you own or are authorized to test before running the matching examples.
 
 | Variable | Used by |
@@ -166,6 +174,7 @@ Replace them with pages you own or are authorized to test before running the mat
 | `TURNSTILE_CHALLENGE_TARGET_URL` | Cloudflare Challenge page |
 | `GEETEST_V3_TARGET_URL` | GeeTest v3 |
 | `GEETEST_V4_TARGET_URL` | GeeTest v4 |
+| `FRIENDLY_CAPTCHA_V2_TARGET_URL` | Friendly Captcha v2 official demo |
 | `TENCENT_TARGET_URL` | Tencent CAPTCHA |
 | `YANDEX_TARGET_URL` | Yandex SmartCaptcha browser example |
 
@@ -196,12 +205,24 @@ CAPTCHA type and the target page.
 | Cloudflare Challenge page | `token` | Invokes the callback captured from the page's Turnstile render options | Requires the page success message |
 | GeeTest v3 | `challenge`, `validate`, `seccode` | Writes all three values to the matching form fields and submits | Requires a successful verification response |
 | GeeTest v4 | `captcha_id`, `lot_number`, `pass_token`, `gen_time`, `captcha_output` | Returns all five values through the widget validation integration and submits | Requires a successful verification response |
+| Friendly Captcha v2 | `token` | Blocks the widget SDK, extracts the demo configuration and writes `frc-captcha-response` (or its configured field name) | Confirms the token is included in `FormData`; the demo does not perform server verification |
 | Tencent CAPTCHA | `ticket`, `randstr` | Delivers both values to the original page callback | Confirms callback delivery; server-side acceptance requires a page-specific check |
 | Yandex SmartCaptcha | `token` | Writes `smart-token` and submits the form | Requires the official demo success response |
 | Yandex SmartCaptcha image | `coordinates` | Prints ordered image-space click points | Not applicable; the user must click the original challenge and verify it |
 | Yandex SmartCaptcha Kaleidoscope | click count | Prints the number of required slider-arrow clicks | Not applicable; the user must apply the clicks and verify the challenge |
 | Image to text, digits, and math | `text` | Prints the recognized text, digits, or calculated result | Not applicable; the user must submit it to the source page and verify it |
 | Coordinates | `coordinates` | Prints image-space click points | Not applicable; the user must scale and click them on the source challenge |
+
+The Friendly Captcha example supports **v2 without a customer proxy**. It reads the site key and
+SDK module URL from the official demo's inline `createWidget` configuration; neither the site key
+nor the token is configured in `.env`. The SDK script is blocked before navigation so the widget
+cannot overwrite the supplied token. The example creates the usual hidden v2 input when blocking
+prevents the SDK from creating it, then verifies that the form would include that token.
+
+The current official demo has a client-side simulation and no server token-verification flow.
+The example confirms form delivery and does not trigger or rely on its simulated success state.
+For your own integration, adapt extraction, callbacks and submission, and check your server's
+[Friendly Captcha verification result](https://developer.friendlycaptcha.com/docs/v2/getting-started/verify).
 
 GeeTest v3 `challenge` values are dynamic and single-use. The v3 example requests a fresh pair
 from the configured target's initialization endpoint before opening the widget. Adapt that
